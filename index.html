@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b0b0d'/><rect x='6' y='4' width='20' height='24' rx='4' fill='none' stroke='%23F0C14B' stroke-width='3'/></svg>" />
+  <title>معاينة مراية عماد أفندي AR — 125×230 سم</title>
+  <style>
+    :root {
+      --gold: #F0C14B;
+      --burgundy: #A61C3C;
+      --bg: #0b0b0e;
+      --glass: rgba(16, 16, 20, 0.78);
+      --border: rgba(240, 193, 75, 0.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Camera & Photo Backdrop */
+    #backdropLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 45%, #1d2028 0%, #09090b 100%);
+      overflow: hidden;
+    }
+    #camVideo, #photoBackdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    #camVideo.active, #photoBackdrop.active { display: block; }
+
+    /* Interactive AR Stage */
+    #arStage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      touch-action: none;
+      overflow: hidden;
+    }
+    #mirrorOverlay {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(68vw, 320px);
+      height: auto;
+      aspect-ratio: 1250 / 2300;
+      transform-origin: center center;
+      pointer-events: none;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.65));
+      will-change: transform, opacity;
+    }
+
+    /* Camera Fallback / Start Banner */
+    #camPrompt {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      width: min(88vw, 350px);
+      padding: 20px 18px;
+      border-radius: 18px;
+      background: rgba(14, 14, 18, 0.92);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      display: none;
+    }
+    #camPrompt.visible { display: block; }
+    #camPrompt h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--gold);
+    }
+    #camPrompt p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #d4d7de;
+    }
+    .prompt-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Top Header */
+    #topBar {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .brand-pill span.dim {
+      font-weight: 500;
+      font-size: 11px;
+      color: #cbd0da;
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: var(--glass);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn.gold {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .btn.active {
+      background: rgba(240, 193, 75, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Bottom Dock */
+    #bottomDock {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Angle & Perspective Sliders Drawer */
+    #adjustDrawer {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    #adjustDrawer.open { display: block; }
+    .slider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #d6dae2;
+    }
+    .slider-item label span.val { color: var(--gold); font-weight: 700; direction: ltr; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      margin: 0;
+      height: 20px;
+    }
+    .drawer-footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #aab0bc;
+    }
+
+    /* 6-Option Pill Switcher */
+    .options-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      scrollbar-width: none;
+    }
+    .options-strip::-webkit-scrollbar { display: none; }
+    .opt-pill {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #eceff4;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .opt-pill.selected {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(240, 193, 75, 0.35);
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .action-bar .btn {
+      justify-content: center;
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    /* Hidden-UI Floating Restore Pill */
+    #showUiBtn {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      z-index: 6;
+      display: none;
+    }
+    body.ui-hidden #topBar,
+    body.ui-hidden #bottomDock {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+    }
+    body.ui-hidden #showUiBtn { display: inline-flex; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 7;
+      background: rgba(16, 16, 20, 0.92);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="backdropLayer">
+    <video id="camVideo" playsinline autoplay muted></video>
+    <img id="photoBackdrop" alt="خلفية المراية" />
+  </div>
+
+  <div id="arStage">
+    <img id="mirrorOverlay" src="assets/option-1.png" alt="تصميم المراية" />
+  </div>
+
+  <div id="topBar">
+    <div class="brand-pill">
+      <span>عماد أفندي AR</span>
+      <span class="dim">125×230 سم</span>
+    </div>
+    <div class="top-actions">
+      <button id="flipCamBtn" class="btn" type="button">🔄 كاميرا</button>
+      <label class="btn" for="galleryInput">🖼️ من الاستوديو</label>
+      <input id="galleryInput" type="file" accept="image/*" hidden />
+    </div>
+  </div>
+
+  <button id="showUiBtn" class="btn gold" type="button">👁️ إظهار الأدوات</button>
+  <div id="toast"></div>
+
+  <div id="camPrompt">
+    <h2>معاينة المراية على الطبيعة (AR)</h2>
+    <p>افتح الكاميرا الخلفية ووجّه الموبايل على المراية، أو ارفع صورة المراية من الاستوديو وجرّب الـ 6 تصميمات مباشرةً.</p>
+    <div class="prompt-btns">
+      <button id="startCamBtn" class="btn gold" type="button">📷 تشغيل الكاميرا</button>
+      <label class="btn" for="galleryInput">🖼️ اختار صورة</label>
+    </div>
+  </div>
+
+  <div id="bottomDock">
+    <div id="adjustDrawer">
+      <div class="slider-grid">
+        <div class="slider-item">
+          <label>الحجم <span id="valScale" class="val">1.00x</span></label>
+          <input id="rngScale" type="range" min="0.25" max="2.40" step="0.01" value="1.00" />
+        </div>
+        <div class="slider-item">
+          <label>الشفافية <span id="valAlpha" class="val">100%</span></label>
+          <input id="rngAlpha" type="range" min="0.35" max="1.00" step="0.01" value="1.00" />
+        </div>
+        <div class="slider-item">
+          <label>ميل أفقي (Yaw) <span id="valRy" class="val">0°</span></label>
+          <input id="rngRy" type="range" min="-35" max="35" step="1" value="0" />
+        </div>
+        <div class="slider-item">
+          <label>ميل رأسي (Pitch) <span id="valRx" class="val">0°</span></label>
+          <input id="rngRx" type="range" min="-35" max="35" step="1" value="0" />
+        </div>
+        <div class="slider-item" style="grid-column: span 2;">
+          <label>تدوير (Rotate) <span id="valRz" class="val">0°</span></label>
+          <input id="rngRz" type="range" min="-45" max="45" step="0.5" value="0" />
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <span>حرّك التصميم بصباعك أو كبّر بصباعين</span>
+        <button id="resetBtn" class="btn" type="button">↺ إعادة ضبط</button>
+      </div>
+    </div>
+
+    <div class="options-strip" id="optionsStrip">
+      <button class="opt-pill selected" data-opt="1" type="button">1: أرباع ماندالا</button>
+      <button class="opt-pill" data-opt="2" type="button">2: شبكة ماندالا</button>
+      <button class="opt-pill" data-opt="3" type="button">3: مينيمال</button>
+      <button class="opt-pill" data-opt="4" type="button">4: قباب ملكية</button>
+      <button class="opt-pill" data-opt="5" type="button">5: شمسات هندسية</button>
+      <button class="opt-pill" data-opt="6" type="button">6: كاروشات عثمانية</button>
+    </div>
+
+    <div class="action-bar">
+      <button id="toggleAdjustBtn" class="btn" type="button">🎛️ ظبط الزاوية</button>
+      <button id="lockBtn" class="btn" type="button">🔓 تثبيت</button>
+      <button id="hideUiBtn" class="btn" type="button">🙈 إخفاء</button>
+      <button id="snapBtn" class="btn gold" type="button">📸 تصوير</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const video = document.getElementById("camVideo");
+      const photoBg = document.getElementById("photoBackdrop");
+      const camPrompt = document.getElementById("camPrompt");
+      const overlay = document.getElementById("mirrorOverlay");
+      const stage = document.getElementById("arStage");
+      const toastEl = document.getElementById("toast");
+
+      const rngScale = document.getElementById("rngScale");
+      const rngAlpha = document.getElementById("rngAlpha");
+      const rngRy = document.getElementById("rngRy");
+      const rngRx = document.getElementById("rngRx");
+      const rngRz = document.getElementById("rngRz");
+
+      const state = {
+        opt: 1,
+        tx: 0,
+        ty: 0,
+        scale: 1.0,
+        alpha: 1.0,
+        rx: 0,
+        ry: 0,
+        rz: 0,
+        locked: false,
+        facingMode: "environment",
+        stream: null,
+      };
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+      }
+
+      function applyTransform() {
+        overlay.style.opacity = state.alpha;
+        overlay.style.transform =
+          `translate(-50%, -50%) translate3d(${state.tx.toFixed(1)}px, ${state.ty.toFixed(1)}px, 0) ` +
+          `perspective(1100px) rotateX(${state.rx}deg) rotateY(${state.ry}deg) rotateZ(${state.rz}deg) scale(${state.scale.toFixed(3)})`;
+
+        document.getElementById("valScale").textContent = state.scale.toFixed(2) + "x";
+        document.getElementById("valAlpha").textContent = Math.round(state.alpha * 100) + "%";
+        document.getElementById("valRy").textContent = state.ry + "°";
+        document.getElementById("valRx").textContent = state.rx + "°";
+        document.getElementById("valRz").textContent = state.rz + "°";
+
+        rngScale.value = state.scale;
+        rngAlpha.value = state.alpha;
+        rngRy.value = state.ry;
+        rngRx.value = state.rx;
+        rngRz.value = state.rz;
+      }
+
+      async function startCamera(mode = state.facingMode) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camPrompt.classList.add("visible");
+          return;
+        }
+        try {
+          if (state.stream) {
+            state.stream.getTracks().forEach((t) => t.stop());
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: mode },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+            },
+            audio: false,
+          });
+          state.stream = stream;
+          state.facingMode = mode;
+          video.srcObject = stream;
+          await video.play();
+          photoBg.classList.remove("active");
+          video.classList.add("active");
+          camPrompt.classList.remove("visible");
+        } catch (err) {
+          camPrompt.classList.add("visible");
+        }
+      }
+
+      // Auto-attempt camera on mobile load
+      startCamera("environment");
+
+      document.getElementById("startCamBtn").addEventListener("click", () => startCamera(state.facingMode));
+      document.getElementById("flipCamBtn").addEventListener("click", () => {
+        const next = state.facingMode === "environment" ? "user" : "environment";
+        startCamera(next);
+        showToast(next === "environment" ? "الكاميرا الخلفية" : "الكاميرا الأمامية");
+      });
+
+      document.getElementById("galleryInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        if (state.stream) {
+          state.stream.getTracks().forEach((t) => t.stop());
+          state.stream = null;
+        }
+        video.classList.remove("active");
+        photoBg.src = url;
+        photoBg.classList.add("active");
+        camPrompt.classList.remove("visible");
+        showToast("تم تحميل صورة المراية");
+      });
+
+      // Option Switcher
+      document.getElementById("optionsStrip").addEventListener("click", (e) => {
+        const pill = e.target.closest(".opt-pill");
+        if (!pill) return;
+        const optNum = Number(pill.dataset.opt);
+        state.opt = optNum;
+        overlay.src = `assets/option-${optNum}.png`;
+        document.querySelectorAll(".opt-pill").forEach((el) => el.classList.remove("selected"));
+        pill.classList.add("selected");
+        showToast(pill.textContent);
+      });
+
+      // Sliders
+      rngScale.addEventListener("input", () => { state.scale = parseFloat(rngScale.value); applyTransform(); });
+      rngAlpha.addEventListener("input", () => { state.alpha = parseFloat(rngAlpha.value); applyTransform(); });
+      rngRy.addEventListener("input", () => { state.ry = parseFloat(rngRy.value); applyTransform(); });
+      rngRx.addEventListener("input", () => { state.rx = parseFloat(rngRx.value); applyTransform(); });
+      rngRz.addEventListener("input", () => { state.rz = parseFloat(rngRz.value); applyTransform(); });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        state.tx = 0; state.ty = 0; state.scale = 1.0; state.alpha = 1.0;
+        state.rx = 0; state.ry = 0; state.rz = 0;
+        applyTransform();
+        showToast("تم إعادة الضبط");
+      });
+
+      // Drawer, Lock, Hide/Show UI
+      const drawer = document.getElementById("adjustDrawer");
+      const toggleAdjustBtn = document.getElementById("toggleAdjustBtn");
+      toggleAdjustBtn.addEventListener("click", () => {
+        drawer.classList.toggle("open");
+        toggleAdjustBtn.classList.toggle("active");
+      });
+
+      const lockBtn = document.getElementById("lockBtn");
+      lockBtn.addEventListener("click", () => {
+        state.locked = !state.locked;
+        lockBtn.textContent = state.locked ? "🔒 مثبّت" : "🔓 تثبيت";
+        lockBtn.classList.toggle("active", state.locked);
+        showToast(state.locked ? "تم تثبيت التصميم" : "تم فتح التحريك");
+      });
+
+      document.getElementById("hideUiBtn").addEventListener("click", () => document.body.classList.add("ui-hidden"));
+      document.getElementById("showUiBtn").addEventListener("click", () => document.body.classList.remove("ui-hidden"));
+
+      // Touch Gestures (1-finger pan + 2-finger pinch/rotate)
+      const pointers = new Map();
+      let gestureStart = null;
+
+      function getPairMetrics() {
+        const pts = Array.from(pointers.values());
+        const dx = pts[1].x - pts[0].x;
+        const dy = pts[1].y - pts[0].y;
+        return {
+          dist: Math.hypot(dx, dy) || 1,
+          angle: Math.atan2(dy, dx) * (180 / Math.PI),
+          cx: (pts[0].x + pts[1].x) * 0.5,
+          cy: (pts[0].y + pts[1].y) * 0.5,
+        };
+      }
+
+      stage.addEventListener("pointerdown", (e) => {
+        if (state.locked) return;
+        stage.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          gestureStart = { mode: "pan", x: e.clientX, y: e.clientY, tx: state.tx, ty: state.ty };
+        } else if (pointers.size === 2) {
+          const m = getPairMetrics();
+          gestureStart = {
+            mode: "pinch",
+            dist: m.dist,
+            angle: m.angle,
+            cx: m.cx,
+            cy: m.cy,
+            tx: state.tx,
+            ty: state.ty,
+            scale: state.scale,
+            rz: state.rz,
+          };
+        }
+      });
+
+      stage.addEventListener("pointermove", (e) => {
+        if (state.locked || !pointers.has(e.pointerId) || !gestureStart) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1 && gestureStart.mode === "pan") {
+          state.tx = gestureStart.tx + (e.clientX - gestureStart.x);
+          state.ty = gestureStart.ty + (e.clientY - gestureStart.y);
+          applyTransform();
+        } else if (pointers.size === 2 && gestureStart.mode === "pinch") {
+          const m = getPairMetrics();
+          state.scale = Math.min(2.4, Math.max(0.25, gestureStart.scale * (m.dist / gestureStart.dist)));
+          state.rz = Math.max(-45, Math.min(45, +(gestureStart.rz + (m.angle - gestureStart.angle)).toFixed(1)));
+          state.tx = gestureStart.tx + (m.cx - gestureStart.cx);
+          state.ty = gestureStart.ty + (m.cy - gestureStart.cy);
+          applyTransform();
+        }
+      });
+
+      function endPointer(e) {
+        pointers.delete(e.pointerId);
+        if (pointers.size === 1) {
+          const rem = Array.from(pointers.values())[0];
+          gestureStart = { mode: "pan", x: rem.x, y: rem.y, tx: state.tx, ty: state.ty };
+        } else if (pointers.size === 0) {
+          gestureStart = null;
+        }
+      }
+      stage.addEventListener("pointerup", endPointer);
+      stage.addEventListener("pointercancel", endPointer);
+
+      // Desktop Wheel Zoom
+      stage.addEventListener("wheel", (e) => {
+        if (state.locked) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.06 : 0.94;
+        state.scale = Math.min(2.4, Math.max(0.25, state.scale * factor));
+        applyTransform();
+      }, { passive: false });
+
+      // Snapshot Download (Composite Camera/Photo + Overlay)
+      document.getElementById("snapBtn").addEventListener("click", () => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(vw * dpr);
+        canvas.height = Math.round(vh * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = "#0b0b0e";
+        ctx.fillRect(0, 0, vw, vh);
+
+        const bgEl = video.classList.contains("active") ? video : (photoBg.classList.contains("active") ? photoBg : null);
+        if (bgEl) {
+          const bw = bgEl.videoWidth || bgEl.naturalWidth || vw;
+          const bh = bgEl.videoHeight || bgEl.naturalHeight || vh;
+          const coverScale = Math.max(vw / bw, vh / bh);
+          const dw = bw * coverScale;
+          const dh = bh * coverScale;
+          ctx.drawImage(bgEl, (vw - dw) / 2, (vh - dh) / 2, dw, dh);
+        }
+
+        const ow = overlay.offsetWidth;
+        const oh = overlay.offsetHeight;
+        ctx.save();
+        ctx.globalAlpha = state.alpha;
+        ctx.translate(vw / 2 + state.tx, vh / 2 + state.ty);
+        ctx.rotate((state.rz * Math.PI) / 180);
+        // Approximate perspective foreshortening cleanly for snapshot
+        const sx = state.scale * Math.cos((state.ry * Math.PI) / 180);
+        const sy = state.scale * Math.cos((state.rx * Math.PI) / 180);
+        ctx.scale(sx, sy);
+        ctx.drawImage(overlay, -ow / 2, -oh / 2, ow, oh);
+        ctx.restore();
+
+        const link = document.createElement("a");
+        link.download = `emad-afandi-mirror-option-${state.opt}.jpg`;
+        link.href = canvas.toDataURL("image/jpeg", 0.92);
+        link.click();
+        showToast("تم حفظ لقطة المعاينة");
+      });
+
+      applyTransform();
+    })();
+  </script>
+</body>
+</html>
