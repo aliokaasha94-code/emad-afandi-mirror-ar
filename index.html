@@ -313,7 +313,7 @@
   </div>
 
   <div id="arStage">
-    <img id="mirrorOverlay" src="assets/option-1.png" alt="تصميم المراية" />
+    <img id="mirrorOverlay" src="assets/mirror-a.png" alt="تصميم المراية" />
   </div>
 
   <div id="topBar">
@@ -371,12 +371,11 @@
     </div>
 
     <div class="options-strip" id="optionsStrip">
-      <button class="opt-pill selected" data-opt="1" type="button">1: أرباع ماندالا</button>
-      <button class="opt-pill" data-opt="2" type="button">2: شبكة ماندالا</button>
-      <button class="opt-pill" data-opt="3" type="button">3: مينيمال</button>
-      <button class="opt-pill" data-opt="4" type="button">4: قباب ملكية</button>
-      <button class="opt-pill" data-opt="5" type="button">5: شمسات هندسية</button>
-      <button class="opt-pill" data-opt="6" type="button">6: كاروشات عثمانية</button>
+      <button class="opt-pill selected" data-src="assets/mirror-a.png" data-tag="mirror-a" type="button">A: طربوش ودودلز</button>
+      <button class="opt-pill" data-src="assets/mirror-b.png" data-tag="mirror-b" type="button">B: إنستجرام ريلز</button>
+      <button class="opt-pill" data-src="assets/mirror-c.png" data-tag="mirror-c" type="button">C: كوتس مينيمال</button>
+      <button class="opt-pill" data-src="assets/option-1.png" data-tag="option-1" type="button">1: أرباع ماندالا</button>
+      <button class="opt-pill" data-src="assets/option-4.png" data-tag="option-4" type="button">4: قباب ملكية</button>
     </div>
 
     <div class="action-bar">
@@ -403,7 +402,7 @@
       const rngRz = document.getElementById("rngRz");
 
       const state = {
-        opt: 1,
+        optTag: "mirror-a",
         tx: 0,
         ty: 0,
         scale: 1.0,
@@ -500,9 +499,8 @@
       document.getElementById("optionsStrip").addEventListener("click", (e) => {
         const pill = e.target.closest(".opt-pill");
         if (!pill) return;
-        const optNum = Number(pill.dataset.opt);
-        state.opt = optNum;
-        overlay.src = `assets/option-${optNum}.png`;
+        state.optTag = pill.dataset.tag;
+        overlay.src = pill.dataset.src;
         document.querySelectorAll(".opt-pill").forEach((el) => el.classList.remove("selected"));
         pill.classList.add("selected");
         showToast(pill.textContent);
@@ -655,7 +653,7 @@
         ctx.restore();
 
         const link = document.createElement("a");
-        link.download = `emad-afandi-mirror-option-${state.opt}.jpg`;
+        link.download = `emad-afandi-${state.optTag}.jpg`;
         link.href = canvas.toDataURL("image/jpeg", 0.92);
         link.click();
         showToast("تم حفظ لقطة المعاينة");
