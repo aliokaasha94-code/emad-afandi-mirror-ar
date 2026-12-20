@@ -313,7 +313,7 @@
   </div>
 
   <div id="arStage">
-    <img id="mirrorOverlay" src="assets/creative-1.png" alt="تصميم المراية" />
+    <img id="mirrorOverlay" src="assets/chess-1.png" alt="تصميم المراية" />
   </div>
 
   <div id="topBar">
@@ -329,7 +329,7 @@
   </div>
 
   <button id="showUiBtn" class="btn gold" type="button">👁️ إظهار الأدوات</button>
-  <div id="toast"></div>
+  <div id="toast" dir="auto"></div>
 
   <div id="camPrompt">
     <h2>معاينة المراية على الطبيعة (AR)</h2>
@@ -370,20 +370,11 @@
       </div>
     </div>
 
-    <div class="options-strip" id="optionsStrip">
-      <button class="opt-pill selected" data-src="assets/creative-1.png" data-tag="creative-1" type="button">1: جريدة عماد</button>
-      <button class="opt-pill" data-src="assets/creative-2.png" data-tag="creative-2" type="button">2: طربوش إنك</button>
-      <button class="opt-pill" data-src="assets/creative-3.png" data-tag="creative-3" type="button">3: فاتورة المزاج</button>
-      <button class="opt-pill" data-src="assets/creative-4.png" data-tag="creative-4" type="button">4: صوّر مزاجك</button>
-      <button class="opt-pill" data-src="assets/final-1.png" data-tag="final-1" type="button">إنستجرام لاين آرت</button>
-      <button class="opt-pill" data-src="assets/final-2.png" data-tag="final-2" type="button">كوفي وبرنش (قديم)</button>
-      <button class="opt-pill" data-src="assets/final-3.png" data-tag="final-3" type="button">طربوش (قديم)</button>
-      <button class="opt-pill" data-src="assets/final-4.png" data-tag="final-4" type="button">وقت المزاج</button>
-      <button class="opt-pill" data-src="assets/mirror-a.png" data-tag="mirror-a" type="button">A: طربوش ودودلز</button>
-      <button class="opt-pill" data-src="assets/mirror-b.png" data-tag="mirror-b" type="button">B: إنستجرام ريلز</button>
-      <button class="opt-pill" data-src="assets/mirror-c.png" data-tag="mirror-c" type="button">C: كوتس مينيمال</button>
-      <button class="opt-pill" data-src="assets/option-1.png" data-tag="option-1" type="button">أرباع ماندالا</button>
-      <button class="opt-pill" data-src="assets/option-4.png" data-tag="option-4" type="button">قباب ملكية</button>
+    <div class="options-strip" id="optionsStrip" dir="ltr">
+      <button class="opt-pill selected" data-src="assets/chess-1.png" data-tag="chess-1" type="button">1: IG Chess &amp; Coffee</button>
+      <button class="opt-pill" data-src="assets/chess-2.png" data-tag="chess-2" type="button">2: Tarboosh Checkmate</button>
+      <button class="opt-pill" data-src="assets/chess-3.png" data-tag="chess-3" type="button">3: Books &amp; Chess</button>
+      <button class="opt-pill" data-src="assets/chess-4.png" data-tag="chess-4" type="button">4: Grandmaster Minimal</button>
     </div>
 
     <div class="action-bar">
@@ -410,7 +401,7 @@
       const rngRz = document.getElementById("rngRz");
 
       const state = {
-        optTag: "creative-1",
+        optTag: "chess-1",
         tx: 0,
         ty: 0,
         scale: 1.0,
