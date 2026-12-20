@@ -313,7 +313,7 @@
   </div>
 
   <div id="arStage">
-    <img id="mirrorOverlay" src="assets/mirror-a.png" alt="تصميم المراية" />
+    <img id="mirrorOverlay" src="assets/final-1.png" alt="تصميم المراية" />
   </div>
 
   <div id="topBar">
@@ -333,7 +333,7 @@
 
   <div id="camPrompt">
     <h2>معاينة المراية على الطبيعة (AR)</h2>
-    <p>افتح الكاميرا الخلفية ووجّه الموبايل على المراية، أو ارفع صورة المراية من الاستوديو وجرّب الـ 6 تصميمات مباشرةً.</p>
+    <p>افتح الكاميرا الخلفية ووجّه الموبايل على المراية، أو ارفع صورة المراية من الاستوديو وجرّب الـ 4 تصميمات النهائية مباشرةً.</p>
     <div class="prompt-btns">
       <button id="startCamBtn" class="btn gold" type="button">📷 تشغيل الكاميرا</button>
       <label class="btn" for="galleryInput">🖼️ اختار صورة</label>
@@ -371,11 +371,15 @@
     </div>
 
     <div class="options-strip" id="optionsStrip">
-      <button class="opt-pill selected" data-src="assets/mirror-a.png" data-tag="mirror-a" type="button">A: طربوش ودودلز</button>
+      <button class="opt-pill selected" data-src="assets/final-1.png" data-tag="final-1" type="button">1: إنستجرام لاين آرت</button>
+      <button class="opt-pill" data-src="assets/final-2.png" data-tag="final-2" type="button">2: كوفي وبرنش</button>
+      <button class="opt-pill" data-src="assets/final-3.png" data-tag="final-3" type="button">3: البس الطربوش</button>
+      <button class="opt-pill" data-src="assets/final-4.png" data-tag="final-4" type="button">4: وقت المزاج</button>
+      <button class="opt-pill" data-src="assets/mirror-a.png" data-tag="mirror-a" type="button">A: طربوش ودودلز</button>
       <button class="opt-pill" data-src="assets/mirror-b.png" data-tag="mirror-b" type="button">B: إنستجرام ريلز</button>
       <button class="opt-pill" data-src="assets/mirror-c.png" data-tag="mirror-c" type="button">C: كوتس مينيمال</button>
-      <button class="opt-pill" data-src="assets/option-1.png" data-tag="option-1" type="button">1: أرباع ماندالا</button>
-      <button class="opt-pill" data-src="assets/option-4.png" data-tag="option-4" type="button">4: قباب ملكية</button>
+      <button class="opt-pill" data-src="assets/option-1.png" data-tag="option-1" type="button">أرباع ماندالا</button>
+      <button class="opt-pill" data-src="assets/option-4.png" data-tag="option-4" type="button">قباب ملكية</button>
     </div>
 
     <div class="action-bar">
@@ -402,7 +406,7 @@
       const rngRz = document.getElementById("rngRz");
 
       const state = {
-        optTag: "mirror-a",
+        optTag: "final-1",
         tx: 0,
         ty: 0,
         scale: 1.0,
